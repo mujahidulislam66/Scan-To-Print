@@ -21,9 +21,9 @@ const DEVELOPER_NAME = "Mujahidul Islam";
 const DEVELOPER_HANDLE = "@mujahidulislam66";
 
 const PAYMENT_NUMBERS = {
-  bkash: process.env.BKASH_NUMBER || "017XXXXXXXX",
-  nagad: process.env.NAGAD_NUMBER || "017XXXXXXXX",
-  rocket: process.env.ROCKET_NUMBER || "017XXXXXXXX",
+  bkash: process.env.BKASH_NUMBER || "01753919506",
+  nagad: process.env.NAGAD_NUMBER || "01753919506",
+  rocket: process.env.ROCKET_NUMBER || "01753919506",
 };
 
 const PORT = Number(process.env.PORT || 4000);
