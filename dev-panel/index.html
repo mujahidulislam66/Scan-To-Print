@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scan to Print — Developer Admin Panel</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
+    .container { max-width: 840px; margin: auto; }
+    .card { background: #1e293b; padding: 20px; border-radius: 12px; margin-bottom: 18px; border: 1px solid #334155; }
+    .brand-title { margin: 0; font-size: 24px; color: #38bdf8; }
+    .brand-sub { font-size: 13px; color: #94a3b8; margin-top: 4px; margin-bottom: 12px; }
+    input, select, button { padding: 10px 12px; border-radius: 8px; border: 1px solid #475569; font-size: 14px; margin-top: 6px; }
+    input, select { background: #0f172a; color: #f8fafc; }
+    button { cursor: pointer; font-weight: bold; border: none; }
+    .btn-primary { background: #0284c7; color: #fff; }
+    .btn-success { background: #16a34a; color: #fff; margin-right: 6px; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-warning { background: #d97706; color: #fff; }
+    .pay-card { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 15px; margin-top: 12px; }
+    .pay-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid #1e293b; }
+    .shop-highlight { font-size: 16px; font-weight: bold; color: #38bdf8; }
+    .pay-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-top: 10px; font-size: 14px; }
+    .badge { padding: 3px 9px; border-radius: 5px; font-size: 12px; font-weight: bold; }
+    .badge-pending { background: #f59e0b; color: #0f172a; }
+    .badge-approved { background: #16a34a; color: #fff; }
+    .badge-rejected { background: #dc2626; color: #fff; }
+    .info-box { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 12px; margin-top: 12px; font-size: 14px; line-height: 1.6; }
+    .footer-credit { text-align: center; color: #94a3b8; font-size: 13px; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h2 class="brand-title">Scan to Print — Developer Admin Panel</h2>
+      <div class="brand-sub">Developer: <strong>Mujahidul Islam</strong> (@mujahidulislam66)</div>
+
+      <label for="devSecret"><strong>Developer Secret Key:</strong></label><br />
+      <input type="password" id="devSecret" placeholder="MY_SUPER_DEV_KEY_123" style="min-width: 260px;" />
+      <button class="btn-primary" onclick="saveAndLoadAll()">কানেক্ট ও পেমেন্ট লোড করুন</button>
+      <div id="authStatus" style="margin-top: 8px; font-size: 13px; color: #38bdf8;"></div>
+    </div>
+
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <h3 style="margin: 0;">দোকানদার পেমেন্ট রিকোয়েস্ট (কে ও কোন দোকান থেকে পাঠিয়েছে)</h3>
+        <div>
+          <select id="paymentFilter" onchange="loadPayments()">
+            <option value="pending">Pending (অপেক্ষমাণ)</option>
+            <option value="approved">Approved (অনুমোদিত)</option>
+            <option value="rejected">Rejected (বাতিল)</option>
+            <option value="all">All (সবগুলো)</option>
+          </select>
+          <button class="btn-primary" onclick="loadPayments()">রিফ্রেশ করুন</button>
+        </div>
+      </div>
+      <div id="paymentActionMsg" style="margin-top: 10px; font-size: 14px; font-weight: bold;"></div>
+      <div id="paymentsList" style="margin-top: 10px; color: #cbd5e1;">
+        উপরে Developer Secret Key দিয়ে "কানেক্ট ও পেমেন্ট লোড করুন" চাপুন।
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top: 0;">দোকান খোঁজা ও ফ্রি অ্যাক্সেস কন্ট্রোল</h3>
+      <input type="text" id="searchShopCode" placeholder="দোকান কোড (যেমন SH-00001)" />
+      <button class="btn-primary" onclick="fetchShopInfo()">Shop Info / Key দেখুন</button>
+      <button class="btn-success" onclick="setFreeAccess(true)">Lifetime Free চালু করুন</button>
+      <button class="btn-danger" onclick="setFreeAccess(false)">Free বন্ধ করুন</button>
+      <div id="shopInfoBox" class="info-box" style="display: none;"></div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top: 0;">QR কোড জেনারেটর (SH-00001 থেকে SH-20000)</h3>
+      <input type="number" id="qrStart" value="1" min="1" max="20000" placeholder="Start (1)" />
+      <input type="number" id="qrEnd" value="50" min="1" max="20000" placeholder="End (50)" />
+      <button class="btn-warning" onclick="generateQrs()">QR কোড তৈরি করুন</button>
+      <div id="qrGenMsg" style="margin-top: 10px; font-size: 14px;"></div>
+    </div>
+
+    <div class="footer-credit">
+      <strong>Scan to Print</strong> — Developed by <strong>Mujahidul Islam</strong> (@mujahidulislam66)
+    </div>
+  </div>
+
+  <script>
+    const SERVER_URL = window.location.origin;
+
+    function getSecret() {
+      return document.getElementById("devSecret").value.trim();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function saveAndLoadAll() {
+      const secret = getSecret();
+      if (!secret) {
+        alert("Developer Secret Key দিন।");
+        return;
+      }
+      localStorage.setItem("scan_to_print_dev_secret", secret);
+      document.getElementById("authStatus").textContent = "Secret Key সংরক্ষিত হয়েছে। পেমেন্ট তালিকা লোড হচ্ছে...";
+      loadPayments();
+    }
+
+    async function loadPayments() {
+      const secret = getSecret();
+      const listBox = document.getElementById("paymentsList");
+      const filter = document.getElementById("paymentFilter").value;
+
+      if (!secret) {
+        listBox.innerHTML = "<p style='color:#f87171;'>আগে Developer Secret Key দিন।</p>";
+        return;
+      }
+
+      try {
+        const res = await fetch(`${SERVER_URL}/api/dev/payments?status=${encodeURIComponent(filter)}`, {
+          headers: { "x-dev-secret": secret },
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          listBox.innerHTML = `<p style="color:#f87171;">${escapeHtml(data.error || "লোড করা যায়নি")}</p>`;
+          return;
+        }
+
+        document.getElementById("authStatus").textContent = "কানেক্টেড — পেমেন্ট রিকোয়েস্ট তালিকা আপডেট হয়েছে।";
+        const payments = data.payments || [];
+
+        if (!payments.length) {
+          listBox.innerHTML = "<p>এই ক্যাটাগরিতে কোনো পেমেন্ট রিকোয়েস্ট নেই।</p>";
+          return;
+        }
+
+        listBox.innerHTML = payments
+          .map((p) => {
+            const timeText = new Date(p.created_at).toLocaleString("bn-BD");
+            const badgeClass =
+              p.status === "approved"
+                ? "badge-approved"
+                : p.status === "rejected"
+                ? "badge-rejected"
+                : "badge-pending";
+
+            return `
+              <div class="pay-card">
+                <div class="pay-top">
+                  <div class="shop-highlight">
+                    দোকান: ${escapeHtml(p.shop_code)} — ${escapeHtml(p.shop_name || "Print Shop")}
+                  </div>
+                  <span class="badge ${badgeClass}">${escapeHtml(p.status.toUpperCase())}</span>
+                </div>
+
+                <div class="pay-grid">
+                  <div><strong>টাকা পাঠানো নম্বর (Sender):</strong> <span style="color:#4ade80; font-weight:bold;">${escapeHtml(p.sender_number)}</span></div>
+                  <div><strong>পেমেন্ট মাধ্যম:</strong> ${escapeHtml(String(p.method || "").toUpperCase())}</div>
+                  <div><strong>প্ল্যান ও টাকা:</strong> ${escapeHtml(p.plan_code)} (${escapeHtml(p.amount_bdt)} BDT)</div>
+                  <div><strong>TrxID:</strong> <span style="color:#38bdf8; font-weight:bold;">${escapeHtml(p.trx_id)}</span></div>
+                  <div><strong>দোকানের ফোন (DB):</strong> ${escapeHtml(p.owner_phone || "সেট করা নেই")}</div>
+                  <div><strong>সময়:</strong> ${escapeHtml(timeText)}</div>
+                </div>
+
+                ${
+                  p.status === "pending"
+                    ? `
+                  <div style="margin-top: 12px;">
+                    <button class="btn-success" onclick="verifyPayment(${Number(p.id)}, 'approve')">Approve (সাবস্ক্রিপশন চালু করুন)</button>
+                    <button class="btn-danger" onclick="verifyPayment(${Number(p.id)}, 'reject')">Reject (বাতিল করুন)</button>
+                  </div>
+                `
+                    : ""
+                }
+              </div>
+            `;
+          })
+          .join("");
+      } catch (err) {
+        listBox.innerHTML = "<p style='color:#f87171;'>সার্ভারে সংযোগ পাওয়া যাচ্ছে না।</p>";
+      }
+    }
+
+    async function verifyPayment(paymentId, decision) {
+      const secret = getSecret();
+      const msgBox = document.getElementById("paymentActionMsg");
+
+      const confirmText =
+        decision === "approve"
+          ? "আপনি কি নিশ্চিত যে টাকা পেয়েছেন এবং এই দোকানের সাবস্ক্রিপশন চালু করতে চান?"
+          : "আপনি কি এই পেমেন্ট রিকোয়েস্টটি বাতিল (Reject) করতে চান?";
+      if (!confirm(confirmText)) return;
+
+      try {
+        const res = await fetch(`${SERVER_URL}/api/dev/verify-payment`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-dev-secret": secret,
+          },
+          body: JSON.stringify({ payment_id: paymentId, decision }),
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (res.ok && data.success) {
+          msgBox.style.color = decision === "approve" ? "#4ade80" : "#f87171";
+          msgBox.textContent =
+            decision === "approve"
+              ? `সফল! ${data.shop_code}-এর (${data.plan_code}) সাবস্ক্রিপশন চালু হয়েছে।`
+              : `পেমেন্ট #${paymentId} বাতিল করা হয়েছে।`;
+          loadPayments();
+        } else {
+          msgBox.style.color = "#f87171";
+          msgBox.textContent = data.error || "অপারেশন সফল হয়নি।";
+        }
+      } catch (err) {
+        msgBox.style.color = "#f87171";
+        msgBox.textContent = "সার্ভারে সংযোগ পাওয়া যাচ্ছে না।";
+      }
+    }
+
+    async function fetchShopInfo() {
+      const secret = getSecret();
+      const shopCode = document.getElementById("searchShopCode").value.trim().toUpperCase();
+      const box = document.getElementById("shopInfoBox");
+
+      if (!secret || !shopCode) {
+        alert("Developer Secret Key এবং দোকান কোড দিন।");
+        return;
+      }
+
+      try {
+        const res = await fetch(`${SERVER_URL}/api/dev/shop-info?shop_code=${encodeURIComponent(shopCode)}`, {
+          headers: { "x-dev-secret": secret },
+        });
+        const data = await res.json().catch(() => ({}));
+        box.style.display = "block";
+
+        if (!res.ok) {
+          box.innerHTML = `<span style="color:#f87171;">${escapeHtml(data.error || "তথ্য পাওয়া যায়নি")}</span>`;
+          return;
+        }
+
+        const expiry = data.access_status.expiresAt
+          ? new Date(data.access_status.expiresAt).toLocaleString("bn-BD")
+          : "N/A";
+
+        box.innerHTML = `
+          <strong>দোকান কোড:</strong> ${escapeHtml(data.shop_code)} (${escapeHtml(data.shop_name)})<br/>
+          <strong>Access Key:</strong> <span style="color:#38bdf8;">${escapeHtml(data.access_key)}</span><br/>
+          <strong>সিলেক্টেড প্রিন্টার:</strong> ${escapeHtml(data.selected_printer || "নির্বাচিত নয়")}<br/>
+          <strong>স্ট্যাটাস:</strong> ${data.access_status.active ? "সক্রিয়" : "মেয়াদ শেষ"} (${escapeHtml(data.access_status.planType)})<br/>
+          <strong>মেয়াদ শেষ:</strong> ${escapeHtml(expiry)}
+        `;
+      } catch (err) {
+        box.style.display = "block";
+        box.innerHTML = `<span style="color:#f87171;">সার্ভারে সংযোগ পাওয়া যাচ্ছে না।</span>`;
+      }
+    }
+
+    async function setFreeAccess(free) {
+      const secret = getSecret();
+      const shopCode = document.getElementById("searchShopCode").value.trim().toUpperCase();
+      const box = document.getElementById("shopInfoBox");
+
+      if (!secret || !shopCode) {
+        alert("Developer Secret Key এবং দোকান কোড দিন।");
+        return;
+      }
+
+      try {
+        const res = await fetch(`${SERVER_URL}/api/dev/free-access`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-dev-secret": secret,
+          },
+          body: JSON.stringify({ shop_code: shopCode, free }),
+        });
+        const data = await res.json().catch(() => ({}));
+        box.style.display = "block";
+        box.innerHTML = res.ok
+          ? `<span style="color:#4ade80;">${escapeHtml(data.message || "আপডেট হয়েছে")}</span>`
+          : `<span style="color:#f87171;">${escapeHtml(data.error || "আপডেট করা যায়নি")}</span>`;
+      } catch (err) {
+        box.style.display = "block";
+        box.innerHTML = `<span style="color:#f87171;">সার্ভারে সংযোগ পাওয়া যাচ্ছে না।</span>`;
+      }
+    }
+
+    async function generateQrs() {
+      const secret = getSecret();
+      const start = Number(document.getElementById("qrStart").value || 1);
+      const end = Number(document.getElementById("qrEnd").value || 50);
+      const msg = document.getElementById("qrGenMsg");
+
+      if (!secret) {
+        alert("Developer Secret Key দিন।");
+        return;
+      }
+
+      msg.textContent = "QR কোড তৈরি হচ্ছে, অপেক্ষা করুন...";
+      try {
+        const res = await fetch(`${SERVER_URL}/api/dev/generate-qrs`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-dev-secret": secret,
+          },
+          body: JSON.stringify({ start, end }),
+        });
+        const data = await res.json().catch(() => ({}));
+        msg.textContent = res.ok
+          ? `সফলভাবে ${data.generated}টি QR তৈরি হয়েছে (${data.range})।`
+          : data.error || "QR তৈরি করা যায়নি।";
+      } catch (err) {
+        msg.textContent = "সার্ভারে সংযোগ পাওয়া যাচ্ছে না।";
+      }
+    }
+
+    window.onload = () => {
+      const saved = localStorage.getItem("scan_to_print_dev_secret");
+      if (saved) {
+        document.getElementById("devSecret").value = saved;
+        loadPayments();
+      }
+    };
+  </script>
+</body>
+</html>

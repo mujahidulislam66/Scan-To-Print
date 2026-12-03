@@ -1,0 +1,30 @@
+{
+  "server_url": "http://localhost:4000",
+  "shop_code": "SH-00001",
+  "access_key": "d578a2865e977605205fc44b",
+  "printer_name": "EPSON L380 Series High",
+  "pc_id": "WIN-CK6ID8K3KHM-865DFB",
+  "all_printers": [
+    "TOSHIBA e-STUDIO2523ASeries GDI",
+    "OneNote (Desktop)",
+    "Microsoft XPS Document Writer",
+    "Microsoft Print to PDF",
+    "Fax",
+    "EPSON Stylus Photo R260 Series",
+    "EPSON L805 Series",
+    "EPSON L130 Series Standard",
+    "EPSON L130 Series High",
+    "EPSON L130 Series (Copy 1)",
+    "AnyDesk Printer"
+  ],
+  "detected_printers": [
+    "TOSHIBA e-STUDIO2523ASeries GDI",
+    "EPSON Stylus Photo R260 Series",
+    "EPSON L805 Series",
+    "EPSON L130 Series Standard",
+    "EPSON L130 Series High",
+    "EPSON L130 Series (Copy 1)",
+    "AnyDesk Printer"
+  ],
+  "total_detected_printers": 11
+}

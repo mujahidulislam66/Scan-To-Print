@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scan to Print — Shop Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      margin: 0;
+      padding: 16px;
+      color: #0f172a;
+    }
+    .container {
+      max-width: 920px;
+      margin: auto;
+    }
+    .card {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      margin-bottom: 16px;
+    }
+    .brand-title {
+      margin: 0;
+      font-size: 24px;
+      color: #0284c7;
+    }
+    .brand-sub {
+      margin-top: 4px;
+      font-size: 13px;
+      color: #475569;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 5px;
+      font-size: 13px;
+    }
+    input, select, button {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 14px;
+    }
+    button {
+      border: none;
+      font-weight: bold;
+      cursor: pointer;
+      color: #fff;
+      background: #0284c7;
+    }
+    button:hover {
+      background: #0369a1;
+    }
+    .btn-success {
+      background: #16a34a;
+    }
+    .btn-success:hover {
+      background: #15803d;
+    }
+    .btn-danger {
+      background: #dc2626;
+    }
+    .btn-danger:hover {
+      background: #b91c1c;
+    }
+    .btn-warning {
+      background: #d97706;
+    }
+    .btn-warning:hover {
+      background: #b45309;
+    }
+    .btn-dark {
+      background: #0f172a;
+    }
+    .btn-dark:hover {
+      background: #1e293b;
+    }
+    .status-banner {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: none;
+    }
+    .printer-note {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #475569;
+      background: #f8fafc;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .qr-section-wrap {
+      display: grid;
+      grid-template-columns: minmax(280px, 360px) 1fr;
+      gap: 20px;
+      align-items: start;
+      margin-top: 12px;
+    }
+    @media (max-width: 720px) {
+      .qr-section-wrap {
+        grid-template-columns: 1fr;
+      }
+    }
+    .qr-poster {
+      border: 2px solid #0284c7;
+      border-radius: 16px;
+      padding: 18px;
+      background: #ffffff;
+      text-align: center;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.08);
+    }
+    .qr-poster-header {
+      background: #0284c7;
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    .qr-poster-header h4 {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: 0.4px;
+    }
+    .qr-poster-header p {
+      margin: 4px 0 0;
+      font-size: 12px;
+      opacity: 0.92;
+    }
+    .qr-shop-name {
+      font-size: 18px;
+      font-weight: bold;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+    .qr-shop-code {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: bold;
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .qr-box {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 10px;
+      border: 1px dashed #94a3b8;
+      border-radius: 12px;
+      background: #f8fafc;
+      margin: 0 auto 12px;
+      width: fit-content;
+    }
+    .qr-steps {
+      text-align: left;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #334155;
+    }
+    .qr-steps strong {
+      color: #0f172a;
+    }
+    .qr-url-preview {
+      margin-top: 10px;
+      font-size: 11px;
+      color: #64748b;
+      word-break: break-all;
+    }
+    .qr-controls-panel {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .qr-action-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .qr-action-buttons button {
+      width: auto;
+      padding: 10px 16px;
+    }
+
+    .job-card, .pay-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 10px;
+      background: #f8fafc;
+    }
+    .job-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .badge {
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: bold;
+      color: #fff;
+      background: #64748b;
+    }
+    .badge-pending { background: #d97706; }
+    .badge-approved { background: #0284c7; }
+    .badge-printed { background: #16a34a; }
+    .badge-failed, .badge-rejected { background: #dc2626; }
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .actions button {
+      width: auto;
+      padding: 8px 14px;
+    }
+    .footer-credit {
+      text-align: center;
+      color: #64748b;
+      font-size: 13px;
+      margin-top: 20px;
+    }
+
+    body.printing-qr-card > *:not(#qrPrintModal) {
+      display: none !important;
+    }
+    #qrPrintModal {
+      display: none;
+    }
+    body.printing-qr-card #qrPrintModal {
+      display: flex !important;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: #fff;
+      padding: 20px;
+    }
+    @media print {
+      body {
+        background: #fff !important;
+        padding: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .qr-poster {
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card no-print">
+      <h1 class="brand-title">Scan to Print — Shop Dashboard</h1>
+      <div class="brand-sub">
+        দোকান প্রিন্ট কিউ ও প্রিন্টার কন্ট্রোল • Developer: <strong>Mujahidul Islam</strong> (@mujahidulislam66)
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="shopCode">দোকান কোড (Shop Code)</label>
+          <input type="text" id="shopCode" placeholder="যেমন: SH-00001" />
+        </div>
+        <div>
+          <label for="accessKey">Access Key</label>
+          <input type="password" id="accessKey" placeholder="আপনার Access Key দিন" />
+        </div>
+        <div style="display: flex; align-items: flex-end;">
+          <button type="button" onclick="connectAndLoad()">লগইন ও লোড করুন</button>
+        </div>
+      </div>
+
+      <div id="banner" class="status-banner"></div>
+    </div>
+
+    <div class="card" id="qrCardSection">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <h3 style="margin: 0;">দোকানের QR কোড কার্ড / স্টিকার (ডাউনলোড ও প্রিন্ট)</h3>
+        <span style="font-size: 12px; color: #64748b;">প্রিন্ট করে দোকানের সামনে ঝুলিয়ে রাখুন</span>
+      </div>
+
+      <div class="qr-section-wrap">
+        <div class="qr-poster" id="qrPosterCard">
+          <div class="qr-poster-header">
+            <h4>SCAN TO PRINT</h4>
+            <p>ফোন থেকেই সহজে ফাইল প্রিন্ট করুন</p>
+          </div>
+          <div class="qr-shop-name" id="posterShopName">আপনার দোকান</div>
+          <div class="qr-shop-code" id="posterShopCode">SH-00000</div>
+
+          <div class="qr-box">
+            <canvas id="shopQrCanvas" width="190" height="190"></canvas>
+          </div>
+
+          <div class="qr-steps">
+            <strong>কাস্টমারের জন্য নিয়ম:</strong><br />
+            ১. ফোনের ক্যামেরা দিয়ে QR কোড স্ক্যান করুন।<br />
+            ২. PDF বা ছবি (JPG/PNG) সিলেক্ট ও কপি দিন।<br />
+            ৩. কাউন্টারে এসে প্রিন্ট বুঝে নিন।
+          </div>
+
+          <div class="qr-url-preview" id="qrTargetUrl">লগইন করলে লিংক দেখা যাবে</div>
+        </div>
+
+        <div class="qr-controls-panel no-print">
+          <h4 style="margin: 0 0 8px;">কীভাবে ব্যবহার করবেন?</h4>
+          <p style="margin: 0 0 10px; font-size: 13px; color: #475569; line-height: 1.6;">
+            এই QR কোড কার্ডটি কাস্টমারের জন্য তৈরি। কাস্টমার স্ক্যান করলে সরাসরি আপনার দোকানের কোডসহ আপলোড পেজ খুলবে। আপনি এটি <strong>PNG ছবি হিসেবে ডাউনলোড</strong> করতে পারেন অথবা <strong>সরাসরি প্রিন্ট</strong> করে লেমিনেট বা ফ্রেমে বসিয়ে দোকানের সামনে ঝুলিয়ে রাখতে পারেন।
+          </p>
+
+          <div class="row" style="margin-top: 8px;">
+            <div>
+              <label for="cardTitleInput">কার্ডের শিরোনাম (ঐচ্ছিক)</label>
+              <input type="text" id="cardTitleInput" value="SCAN TO PRINT" oninput="updatePosterCustomText()" />
+            </div>
+            <div>
+              <label for="cardNoteInput">নিচের ছোট বার্তা (ঐচ্ছিক)</label>
+              <input type="text" id="cardNoteInput" value="ফোন থেকেই সহজে ফাইল প্রিন্ট করুন" oninput="updatePosterCustomText()" />
+            </div>
+          </div>
+
+          <div class="qr-action-buttons">
+            <button type="button" class="btn-success" onclick="downloadQrCardPng()">QR কার্ড ডাউনলোড (PNG)</button>
+            <button type="button" class="btn-dark" onclick="printOnlyQrCard()">QR কার্ড প্রিন্ট করুন</button>
+            <button type="button" onclick="copyUploadLink()">আপলোড লিংক কপি করুন</button>
+          </div>
+          <div id="qrActionStatus" style="margin-top: 10px; font-size: 13px; color: #0369a1; font-weight: bold;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card no-print">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <h3 style="margin: 0;">পিসির কানেক্টেড প্রিন্টারসমূহ (অটো ডিটেক্ট)</h3>
+        <button type="button" style="width: auto; padding: 8px 14px;" onclick="loadDashboardData()">রিফ্রেশ</button>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="printerSelect">পছন্দের প্রিন্টার সিলেক্ট করুন</label>
+          <select id="printerSelect">
+            <option value="">-- পিসিতে pc-app চালু করলে প্রিন্টার অটো আসবে --</option>
+          </select>
+        </div>
+        <div style="display: flex; align-items: flex-end;">
+          <button type="button" class="btn-success" onclick="savePrinter()">প্রিন্টার সেভ করুন</button>
+        </div>
+      </div>
+
+      <div class="printer-note" id="activePrinterDisplay">
+        যে পিসিতে <code>pc-app</code> অন থাকবে, সেই পিসির প্রিন্টারগুলো এখানে অটো শো করবে। পছন্দমতো প্রিন্টার সিলেক্ট করে সেভ করুন।
+      </div>
+    </div>
+
+    <div class="card no-print">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <h3 style="margin: 0;">প্রিন্ট জব তালিকা</h3>
+        <button type="button" style="width: auto; padding: 8px 14px;" onclick="loadDashboardData()">রিফ্রেশ</button>
+      </div>
+      <div id="jobsContainer" style="margin-top: 10px; color: #475569;">
+        দোকান কোড ও Access Key দিয়ে লগইন করুন।
+      </div>
+    </div>
+
+    <div class="card no-print">
+      <h3 style="margin-top: 0;">সাবস্ক্রিপশন ও পেমেন্ট রিকোয়েস্ট পাঠান</h3>
+      <div id="paymentInfoText" style="font-size: 13px; color: #475569; margin-bottom: 10px;"></div>
+      <form id="paymentForm">
+        <div class="row">
+          <div>
+            <label for="planCode">প্ল্যান নির্বাচন করুন</label>
+            <select id="planCode">
+              <option value="1m">1 Month (200 BDT)</option>
+              <option value="3m">3 Months (500 BDT)</option>
+              <option value="6m">6 Months (1100 BDT)</option>
+              <option value="12m">12 Months (2000 BDT)</option>
+            </select>
+          </div>
+          <div>
+            <label for="payMethod">পেমেন্ট মাধ্যম</label>
+            <select id="payMethod">
+              <option value="bkash">bKash</option>
+              <option value="nagad">Nagad</option>
+              <option value="rocket">Rocket</option>
+            </select>
+          </div>
+          <div>
+            <label for="senderNumber">যে নম্বর থেকে টাকা পাঠিয়েছেন</label>
+            <input type="text" id="senderNumber" placeholder="01XXXXXXXXX" required />
+          </div>
+          <div>
+            <label for="trxId">Transaction ID (TrxID)</label>
+            <input type="text" id="trxId" placeholder="যেমন: 9ABC123XYZ" required />
+          </div>
+        </div>
+        <button type="submit" class="btn-warning" style="margin-top: 14px;">পেমেন্ট রিকোয়েস্ট জমা দিন</button>
+      </form>
+      <div id="paymentsHistory" style="margin-top: 14px;"></div>
+    </div>
+
+    <div class="footer-credit no-print">
+      <strong>Scan to Print</strong> — Developed by <strong>Mujahidul Islam</strong> (@mujahidulislam66)
+    </div>
+  </div>
+
+  <div id="qrPrintModal"></div>
+
+  <script>
+    const SERVER_URL = window.location.origin;
+    let pollTimer = null;
+    let currentShopInfo = { shop_code: "", shop_name: "" };
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showBanner(msg, isError = false) {
+      const banner = document.getElementById("banner");
+      banner.style.display = "block";
+      banner.style.background = isError ? "#fee2e2" : "#dcfce7";
+      banner.style.color = isError ? "#991b1b" : "#166534";
+      banner.textContent = msg;
+    }
+
+    function setQrStatus(msg, isError = false) {
+      const el = document.getElementById("qrActionStatus");
+      el.style.color = isError ? "#dc2626" : "#15803d";
+      el.textContent = msg;
+    }
+
+    function getAuth() {
+      return {
+        shop_code: document.getElementById("shopCode").value.trim().toUpperCase(),
+        access_key: document.getElementById("accessKey").value.trim(),
+      };
+    }
+
+    function getCustomerUploadUrl(shopCode) {
+      const cleanCode = (shopCode || "").trim().toUpperCase();
+      return `${SERVER_URL}/upload?shop=${encodeURIComponent(cleanCode)}`;
+    }
+
+    function updatePosterCustomText() {
+      const titleVal = document.getElementById("cardTitleInput").value.trim() || "SCAN TO PRINT";
+      const noteVal = document.getElementById("cardNoteInput").value.trim() || "ফোন থেকেই সহজে ফাইল প্রিন্ট করুন";
+      const headerEl = document.querySelector(".qr-poster-header");
+      if (headerEl) {
+        headerEl.innerHTML = `
+          <h4>${escapeHtml(titleVal)}</h4>
+          <p>${escapeHtml(noteVal)}</p>
+        `;
+      }
+    }
+
+    async function renderShopQrCard(shop) {
+      const code = String(shop?.shop_code || document.getElementById("shopCode").value || "").trim().toUpperCase();
+      const name = String(shop?.shop_name || "Scan to Print Shop").trim();
+      currentShopInfo = { shop_code: code, shop_name: name };
+
+      document.getElementById("posterShopName").textContent = name || "আপনার দোকান";
+      document.getElementById("posterShopCode").textContent = code || "SH-00000";
+
+      const targetUrl = getCustomerUploadUrl(code);
+      document.getElementById("qrTargetUrl").textContent = code ? targetUrl : "লগইন করলে লিংক দেখা যাবে";
+
+      const canvas = document.getElementById("shopQrCanvas");
+      if (!code || !window.QRCode) return;
+
+      try {
+        await QRCode.toCanvas(canvas, targetUrl, {
+          width: 190,
+          margin: 2,
+          color: {
+            dark: "#0f172a",
+            light: "#ffffff",
+          },
+        });
+      } catch {
+        setQrStatus("QR কোড রেন্ডার করা যায়নি।", true);
+      }
+    }
+
+    async function downloadQrCardPng() {
+      const code = currentShopInfo.shop_code || getAuth().shop_code;
+      if (!code) {
+        setQrStatus("আগে দোকান কোড দিয়ে লগইন করুন।", true);
+        return;
+      }
+
+      const qrCanvas = document.getElementById("shopQrCanvas");
+      const shopName = currentShopInfo.shop_name || "Print Shop";
+      const titleText = document.getElementById("cardTitleInput").value.trim() || "SCAN TO PRINT";
+      const noteText = document.getElementById("cardNoteInput").value.trim() || "ফোন থেকেই সহজে ফাইল প্রিন্ট করুন";
+      const urlText = getCustomerUploadUrl(code);
+
+      const outCanvas = document.createElement("canvas");
+      outCanvas.width = 600;
+      outCanvas.height = 820;
+      const ctx = outCanvas.getContext("2d");
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+
+      ctx.strokeStyle = "#0284c7";
+      ctx.lineWidth = 8;
+      ctx.strokeRect(16, 16, outCanvas.width - 32, outCanvas.height - 32);
+
+      ctx.fillStyle = "#0284c7";
+      ctx.fillRect(36, 36, outCanvas.width - 72, 110);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 32px Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(titleText, outCanvas.width / 2, 82);
+
+      ctx.font = "18px Arial, sans-serif";
+      ctx.fillText(noteText, outCanvas.width / 2, 118);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 28px Arial, sans-serif";
+      ctx.fillText(shopName, outCanvas.width / 2, 192);
+
+      ctx.fillStyle = "#0369a1";
+      ctx.font = "bold 22px Arial, sans-serif";
+      ctx.fillText(`দোকান কোড: ${code}`, outCanvas.width / 2, 228);
+
+      ctx.strokeStyle = "#94a3b8";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(165, 252, 270, 270);
+      ctx.drawImage(qrCanvas, 180, 267, 240, 240);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(50, 550, outCanvas.width - 100, 175);
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(50, 550, outCanvas.width - 100, 175);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 19px Arial, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("কাস্টমারের জন্য ব্যবহারের নিয়ম:", 70, 584);
+
+      ctx.fillStyle = "#334155";
+      ctx.font = "17px Arial, sans-serif";
+      ctx.fillText("১. ফোনের ক্যামেরা দিয়ে QR কোড স্ক্যান করুন।", 70, 618);
+      ctx.fillText("২. PDF বা ছবি (JPG/PNG) সিলেক্ট ও কপি সংখ্যা দিন।", 70, 650);
+      ctx.fillText("৩. ফাইল পাঠিয়ে কাউন্টারে প্রিন্ট বুঝে নিন।", 70, 682);
+
+      ctx.fillStyle = "#64748b";
+      ctx.font = "14px Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(urlText, outCanvas.width / 2, 762);
+
+      const link = document.createElement("a");
+      link.download = `${code}-Scan-to-Print-QR-Card.png`;
+      link.href = outCanvas.toDataURL("image/png");
+      link.click();
+      setQrStatus(`${code}-এর QR কার্ড PNG হিসেবে ডাউনলোড হয়েছে।`);
+    }
+
+    function printOnlyQrCard() {
+      const code = currentShopInfo.shop_code || getAuth().shop_code;
+      if (!code) {
+        setQrStatus("আগে দোকান কোড দিয়ে লগইন করুন।", true);
+        return;
+      }
+
+      const poster = document.getElementById("qrPosterCard");
+      const modal = document.getElementById("qrPrintModal");
+      const sourceCanvas = document.getElementById("shopQrCanvas");
+
+      modal.innerHTML = "";
+      const clone = poster.cloneNode(true);
+      const clonedCanvas = clone.querySelector("canvas");
+      if (clonedCanvas && sourceCanvas) {
+        const ctx = clonedCanvas.getContext("2d");
+        ctx.drawImage(sourceCanvas, 0, 0);
+      }
+      modal.appendChild(clone);
+
+      document.body.classList.add("printing-qr-card");
+      window.print();
+      setTimeout(() => {
+        document.body.classList.remove("printing-qr-card");
+        modal.innerHTML = "";
+      }, 400);
+    }
+
+    async function copyUploadLink() {
+      const code = currentShopInfo.shop_code || getAuth().shop_code;
+      if (!code) {
+        setQrStatus("আগে দোকান কোড দিয়ে লগইন করুন।", true);
+        return;
+      }
+      const link = getCustomerUploadUrl(code);
+      try {
+        await navigator.clipboard.writeText(link);
+        setQrStatus("আপলোড লিংক কপি হয়েছে!");
+      } catch {
+        setQrStatus(`লিংক: ${link}`);
+      }
+    }
+
+    function connectAndLoad() {
+      const auth = getAuth();
+      if (!auth.shop_code || !auth.access_key) {
+        showBanner("দোকান কোড এবং Access Key দিন।", true);
+        return;
+      }
+      localStorage.setItem("scan_to_print_shop_code", auth.shop_code);
+      localStorage.setItem("scan_to_print_access_key", auth.access_key);
+      renderShopQrCard({ shop_code: auth.shop_code, shop_name: auth.shop_code });
+      loadDashboardData();
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(loadDashboardData, 3000);
+    }
+
+    function renderPrinters(shop) {
+      const select = document.getElementById("printerSelect");
+      const infoBox = document.getElementById("activePrinterDisplay");
+
+      const printers = Array.isArray(shop.available_printers) ? shop.available_printers : [];
+      const selected = shop.selected_printer || "";
+
+      if (document.activeElement !== select) {
+        const options = [];
+        if (!printers.length) {
+          options.push(`<option value="">-- পিসিতে pc-app চালু করলে প্রিন্টার অটো আসবে --</option>`);
+        } else {
+          for (const p of printers) {
+            const isSel = p === selected ? "selected" : "";
+            options.push(`<option value="${escapeHtml(p)}" ${isSel}>${escapeHtml(p)}</option>`);
+          }
+          if (selected && !printers.includes(selected)) {
+            options.unshift(`<option value="${escapeHtml(selected)}" selected>${escapeHtml(selected)}</option>`);
+          }
+        }
+        select.innerHTML = options.join("");
+      }
+
+      if (printers.length > 0) {
+        infoBox.innerHTML = `অটো ডিটেক্টেড প্রিন্টার (${printers.length}টি) • বর্তমানে সিলেক্টেড: <strong>${escapeHtml(selected || printers[0])}</strong>`;
+      } else {
+        infoBox.innerHTML = `পিসিতে <code>pc-app</code> অন রাখুন—সংযুক্ত প্রিন্টারগুলো অটোমেটিক এখানে শো করবে।`;
+      }
+    }
+
+    function renderJobs(jobs) {
+      const container = document.getElementById("jobsContainer");
+      if (!Array.isArray(jobs) || !jobs.length) {
+        container.innerHTML = "<p>কোনো প্রিন্ট জব পাওয়া যায়নি।</p>";
+        return;
+      }
+
+      container.innerHTML = jobs
+        .map((job) => {
+          const st = String(job.status || "pending").toLowerCase();
+          const badgeClass = `badge badge-${st}`;
+          const created = job.created_at ? new Date(job.created_at).toLocaleString("bn-BD") : "";
+
+          let buttonsHtml = "";
+          if (st === "pending") {
+            buttonsHtml = `
+              <button type="button" class="btn-success" onclick="decideJob('${escapeHtml(job.id)}', 'approve')">Approve</button>
+              <button type="button" class="btn-danger" onclick="decideJob('${escapeHtml(job.id)}', 'reject')">Reject</button>
+            `;
+          } else if (st === "failed") {
+            buttonsHtml = `
+              <button type="button" class="btn-warning" onclick="retryJob('${escapeHtml(job.id)}')">Retry Print</button>
+              <button type="button" class="btn-danger" onclick="cancelJob('${escapeHtml(job.id)}')">Cancel & Delete</button>
+            `;
+          } else if (st === "approved" || st === "rejected") {
+            buttonsHtml = `
+              <button type="button" class="btn-danger" onclick="cancelJob('${escapeHtml(job.id)}')">Cancel</button>
+            `;
+          }
+
+          return `
+            <div class="job-card">
+              <div class="job-top">
+                <div>
+                  <strong>${escapeHtml(job.original_name)}</strong>
+                  <div style="font-size: 12px; color: #64748b; margin-top: 3px;">
+                    Type: ${escapeHtml(String(job.file_ext || "").toUpperCase())} •
+                    Quality: ${escapeHtml(job.print_quality)} •
+                    Copies: ${Number(job.copies || 1)} •
+                    ${escapeHtml(created)}
+                  </div>
+                </div>
+                <span class="${badgeClass}">${escapeHtml(st.toUpperCase())}</span>
+              </div>
+              ${buttonsHtml ? `<div class="actions">${buttonsHtml}</div>` : ""}
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function renderPayments(payments, numbers) {
+      const infoEl = document.getElementById("paymentInfoText");
+      if (numbers) {
+        infoEl.innerHTML = `পেমেন্ট নম্বর — bKash: <strong>${escapeHtml(numbers.bkash)}</strong> | Nagad: <strong>${escapeHtml(numbers.nagad)}</strong> | Rocket: <strong>${escapeHtml(numbers.rocket)}</strong>`;
+      }
+
+      const histEl = document.getElementById("paymentsHistory");
+      if (!Array.isArray(payments) || !payments.length) {
+        histEl.innerHTML = "";
+        return;
+      }
+
+      histEl.innerHTML = payments
+        .map((p) => {
+          const st = String(p.status || "pending").toLowerCase();
+          return `
+            <div class="pay-item">
+              <strong>${escapeHtml(p.plan_code)}</strong> (${Number(p.amount_bdt)} BDT) via <strong>${escapeHtml(String(p.method || "").toUpperCase())}</strong> •
+              TrxID: <strong>${escapeHtml(p.trx_id)}</strong> •
+              <span class="badge badge-${escapeHtml(st)}">${escapeHtml(st.toUpperCase())}</span>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    async function loadDashboardData() {
+      const auth = getAuth();
+      if (!auth.shop_code || !auth.access_key) return;
+
+      try {
+        const url = `${SERVER_URL}/api/shop/jobs?shop_code=${encodeURIComponent(auth.shop_code)}&access_key=${encodeURIComponent(auth.access_key)}`;
+        const res = await fetch(url);
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          showBanner(data.error || "লগইন ব্যর্থ হয়েছে।", true);
+          return;
+        }
+
+        const access = data.shop?.access || {};
+        const statusText = access.active
+          ? `${data.shop.shop_name} (${data.shop.shop_code}) — সক্রিয় (${access.planType || ""})`
+          : `${data.shop.shop_name} (${data.shop.shop_code}) — ${access.message || "মেয়াদ শেষ"}`;
+        showBanner(statusText, !access.active);
+
+        renderShopQrCard(data.shop || {});
+        renderPrinters(data.shop || {});
+        renderJobs(data.jobs || []);
+        renderPayments(data.payments || [], data.payment_numbers);
+      } catch {
+        showBanner("সার্ভারে সংযোগ পাওয়া যাচ্ছে না।", true);
+      }
+    }
+
+    async function savePrinter() {
+      const auth = getAuth();
+      const printer_name = document.getElementById("printerSelect").value.trim();
+      if (!auth.shop_code || !auth.access_key) {
+        showBanner("আগে লগইন করুন।", true);
+        return;
+      }
+      if (!printer_name) {
+        showBanner("প্রথমে লিস্ট থেকে একটি প্রিন্টার সিলেক্ট করুন।", true);
+        return;
+      }
+
+      try {
+        const res = await fetch(`${SERVER_URL}/api/shop/printer`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...auth, printer_name }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showBanner(data.error || "প্রিন্টার সেভ করা যায়নি।", true);
+          return;
+        }
+        showBanner(`পছন্দের প্রিন্টার সেভ হয়েছে: ${data.selected_printer}`);
+        loadDashboardData();
+      } catch {
+        showBanner("সার্ভারে সংযোগ পাওয়া যাচ্ছে না।", true);
+      }
+    }
+
+    async function decideJob(job_id, action) {
+      const auth = getAuth();
+      try {
+        const res = await fetch(`${SERVER_URL}/api/shop/decision`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...auth, job_id, action }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showBanner(data.error || "অ্যাকশন সম্পন্ন করা যায়নি।", true);
+          return;
+        }
+        loadDashboardData();
+      } catch {
+        showBanner("সার্ভারে সংযোগ পাওয়া যাচ্ছে না।", true);
+      }
+    }
+
+    async function retryJob(job_id) {
+      const auth = getAuth();
+      try {
+        const res = await fetch(`${SERVER_URL}/api/shop/retry-job`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...auth, job_id }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showBanner(data.error || "Retry করা যায়নি।", true);
+          return;
+        }
+        loadDashboardData();
+      } catch {
+        showBanner("সার্ভারে সংযোগ পাওয়া যাচ্ছে না।", true);
+      }
+    }
+
+    async function cancelJob(job_id) {
+      const auth = getAuth();
+      try {
+        const res = await fetch(`${SERVER_URL}/api/shop/cancel-job`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...auth, job_id }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showBanner(data.error || "বাতিল করা যায়নি।", true);
+          return;
+        }
+        loadDashboardData();
+      } catch {
+        showBanner("সার্ভারে সংযোগ পাওয়া যাচ্ছে না।", true);
+      }
+    }
+
+    document.getElementById("paymentForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const auth = getAuth();
+      const plan_code = document.getElementById("planCode").value;
+      const method = document.getElementById("payMethod").value;
+      const sender_number = document.getElementById("senderNumber").value.trim();
+      const trx_id = document.getElementById("trxId").value.trim().toUpperCase();
+
+      try {
+        const res = await fetch(`${SERVER_URL}/api/subscription/submit-payment`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            shop_code: auth.shop_code,
+            access_key: auth.access_key,
+            plan_code,
+            method,
+            sender_number,
+            trx_id,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showBanner(data.error || "পেমেন্ট রিকোয়েস্ট জমা দেওয়া যায়নি।", true);
+          return;
+        }
+        showBanner(data.message || "পেমেন্ট রিকোয়েস্ট জমা হয়েছে।");
+        document.getElementById("senderNumber").value = "";
+        document.getElementById("trxId").value = "";
+        loadDashboardData();
+      } catch {
+        showBanner("সার্ভারে সংযোগ পাওয়া যাচ্ছে না।", true);
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedCode = localStorage.getItem("scan_to_print_shop_code");
+      const savedKey = localStorage.getItem("scan_to_print_access_key");
+      if (savedCode) document.getElementById("shopCode").value = savedCode;
+      if (savedKey) document.getElementById("accessKey").value = savedKey;
+      if (savedCode && savedKey) connectAndLoad();
+    });
+  </script>
+</body>
+</html>

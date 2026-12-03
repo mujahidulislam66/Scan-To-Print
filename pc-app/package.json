@@ -1,0 +1,10 @@
+{
+  "name": "qr-print-pc-agent",
+  "version": "1.0.0",
+  "main": "index.js",
+  "dependencies": {
+    "axios": "^1.7.7",
+    "pdf-lib": "^1.17.1",
+    "pdf-to-printer": "^5.4.0"
+  }
+}

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scan to Print — ফাইল আপলোড করুন</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f1f5f9;
+      margin: 0;
+      padding: 16px;
+      color: #0f172a;
+    }
+    .container {
+      max-width: 520px;
+      margin: auto;
+    }
+    .card {
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+    .brand-title {
+      margin: 0;
+      font-size: 24px;
+      color: #0284c7;
+    }
+    .brand-sub {
+      margin-top: 4px;
+      font-size: 13px;
+      color: #475569;
+    }
+    .field {
+      margin-top: 14px;
+    }
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+    input, select, button {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 14px;
+    }
+    button {
+      margin-top: 18px;
+      background: #0284c7;
+      color: #fff;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0369a1;
+    }
+    .status-box {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: none;
+    }
+    .footer-credit {
+      text-align: center;
+      color: #64748b;
+      font-size: 13px;
+      margin-top: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1 class="brand-title">Scan to Print</h1>
+      <div class="brand-sub">
+        সহজ ও দ্রুত প্রিন্ট সেবা • Developer: <strong>Mujahidul Islam</strong> (@mujahidulislam66)
+      </div>
+
+      <form id="uploadForm">
+        <div class="field">
+          <label for="shopCode">দোকান কোড</label>
+          <input type="text" id="shopCode" name="shop_code" placeholder="যেমন: SH-00001" required />
+        </div>
+
+        <div class="field">
+          <label for="fileInput">ফাইল নির্বাচন করুন (PDF, JPG, JPEG, PNG)</label>
+          <input type="file" id="fileInput" name="file" accept=".pdf,.jpg,.jpeg,.png" required />
+        </div>
+
+        <div class="field">
+          <label for="printQuality">প্রিন্ট কোয়ালিটি</label>
+          <select id="printQuality" name="print_quality">
+            <option value="standard">Standard</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="copies">কপি সংখ্যা</label>
+          <input type="number" id="copies" name="copies" min="1" max="100" value="1" required />
+        </div>
+
+        <button type="submit" id="submitBtn">প্রিন্টের জন্য পাঠান</button>
+      </form>
+
+      <div id="statusBox" class="status-box"></div>
+    </div>
+
+    <div class="footer-credit">
+      <strong>Scan to Print</strong> — Developed by <strong>Mujahidul Islam</strong> (@mujahidulislam66)
+    </div>
+  </div>
+
+  <script>
+    const SERVER_URL = window.location.origin;
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search);
+      const shopParam = params.get("shop");
+      if (shopParam) {
+        const input = document.getElementById("shopCode");
+        input.value = shopParam.trim().toUpperCase();
+        input.readOnly = true;
+      }
+    });
+
+    document.getElementById("uploadForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("submitBtn");
+      const statusBox = document.getElementById("statusBox");
+      const shopCodeInput = document.getElementById("shopCode");
+      const shopCode = shopCodeInput.value.trim().toUpperCase();
+      const fileInput = document.getElementById("fileInput");
+      const quality = document.getElementById("printQuality").value;
+      const copies = document.getElementById("copies").value;
+
+      if (!fileInput.files.length) return;
+
+      const formData = new FormData();
+      formData.append("shop_code", shopCode);
+      formData.append("file", fileInput.files[0]);
+      formData.append("print_quality", quality);
+      formData.append("copies", copies);
+
+      btn.disabled = true;
+      btn.textContent = "পাঠানো হচ্ছে...";
+      statusBox.style.display = "none";
+
+      try {
+        const res = await fetch(`${SERVER_URL}/api/upload`, {
+          method: "POST",
+          body: formData,
+        });
+        const data = await res.json().catch(() => ({}));
+        statusBox.style.display = "block";
+
+        if (res.ok && data.success) {
+          statusBox.style.background = "#dcfce7";
+          statusBox.style.color = "#166534";
+          statusBox.textContent = data.message || "ফাইল পাঠানো হয়েছে।";
+          document.getElementById("uploadForm").reset();
+          if (shopCode) shopCodeInput.value = shopCode;
+        } else {
+          statusBox.style.background = "#fee2e2";
+          statusBox.style.color = "#991b1b";
+          statusBox.textContent = data.error || "ফাইল পাঠানো যায়নি।";
+        }
+      } catch (err) {
+        statusBox.style.display = "block";
+        statusBox.style.background = "#fee2e2";
+        statusBox.style.color = "#991b1b";
+        statusBox.textContent = "সার্ভারে সংযোগ পাওয়া যাচ্ছে না।";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "প্রিন্টের জন্য পাঠান";
+      }
+    });
+  </script>
+</body>
+</html>
